@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Control de Asistencia - Paralelos B</title>
+    <style>
+        :root {
+            --primary-color: #2b6cb0;
+            --primary-hover: #2c5282;
+            --bg-color: #f7fafc;
+            --card-bg: #ffffff;
+            --text-color: #2d3748;
+            --text-muted: #718096;
+            --border-color: #e2e8f0;
+            --success-color: #48bb78;
+            --danger-color: #f56565;
+            --warning-color: #ed8936;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.6;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-hover));
+            color: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        header h1 {
+            font-size: 24px;
+            margin-bottom: 5px;
+        }
+
+        header p {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .config-card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border: 1px solid var(--border-color);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            align-items: flex-end;
+        }
+
+        .form-group {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: var(--text-color);
+            font-size: 14px;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            font-size: 15px;
+            background-color: #fff;
+            color: var(--text-color);
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .form-control:focus {
+            border-color: var(--primary-color);
+        }
+
+        .stats-bar {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .stat-card {
+            flex: 1;
+            min-width: 120px;
+            background: white;
+            padding: 12px;
+            border-radius: 8px;
+            text-align: center;
+            border: 1px solid var(--border-color);
+            box-shadow: 0 1px 3px rgba(0,0,0,0.02);
+        }
+
+        .stat-card .num {
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        .stat-card.presentes { border-left: 4px solid var(--success-color); color: var(--success-color); }
+        .stat-card.ausentes { border-left: 4px solid var(--danger-color); color: var(--danger-color); }
+        .stat-card.atrasos { border-left: 4px solid var(--warning-color); color: var(--warning-color); }
+        .stat-card.total { border-left: 4px solid var(--primary-color); color: var(--primary-color); }
+
+        .table-container {
+            background: var(--card-bg);
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            box-shadow: 0 4px 6px rgba(0,0,0,0.02);
+            overflow: hidden;
+            margin-bottom: 25px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        th, td {
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--border-color);
+            font-size: 15px;
+        }
+
+        th {
+            background-color: #f8fafc;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            font-size: 12px;
+            letter-spacing: 0.5px;
+        }
+
+        tbody tr:hover {
+            background-color: #f8fafc;
+        }
+
+        .attendance-options {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn-status {
+            padding: 6px 12px;
+            border: 1px solid var(--border-color);
+            background: #fff;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+
+        .btn-status[data-status="P"].active {
+            background-color: var(--success-color);
+            color: white;
+            border-color: var(--success-color);
+        }
+
+        .btn-status[data-status="A"].active {
+            background-color: var(--danger-color);
+            color: white;
+            border-color: var(--danger-color);
+        }
+
+        .btn-status[data-status="F"].active {
+            background-color: var(--warning-color);
+            color: white;
+            border-color: var(--warning-color);
+        }
+
+        .actions-section {
+            text-align: right;
+            margin-bottom: 35px;
+        }
+
+        .btn-main {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 4px 6px rgba(43, 108, 176, 0.2);
+            transition: background 0.2s;
+        }
+
+        .btn-main:hover {
+            background-color: var(--primary-hover);
+        }
+
+        .instructions {
+            background: #edf2f7;
+            border-radius: 12px;
+            padding: 25px;
+            border-left: 5px solid var(--primary-color);
+        }
+
+        .instructions h3 {
+            margin-bottom: 12px;
+            color: var(--primary-color);
+            font-size: 18px;
+        }
+
+        .instructions ol {
+            padding-left: 20px;
+        }
+
+        .instructions li {
+            margin-bottom: 10px;
+            font-size: 14.5px;
+        }
+
+        code {
+            background: #fff;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: Courier, monospace;
+            font-size: 13px;
+            border: 1px solid #cbd5e0;
+        }
+
+        pre {
+            background: #2d3748;
+            color: #fff;
+            padding: 15px;
+            border-radius: 8px;
+            overflow-x: auto;
+            font-size: 13px;
+            margin: 10px 0;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>Control de Asistencia Digital</h1>
+        <p>Sistema Escolar Conectado a Google Drive - Solo Paralelos B</p>
+    </header>
+
+    <div class="config-card">
+        <div class="form-group">
+            <label for="courseSelect">Seleccionar Curso</label>
+            <select id="courseSelect" class="form-control" onchange="loadStudents()">
+                <option value="">-- Seleccione un Curso --</option>
+                <option value="1ro B">1ro B</option>
+                <option value="2do B">2do B</option>
+                <option value="3ro B">3ro B</option>
+                <option value="4to B">4to B</option>
+                <option value="5to B">5to B</option>
+                <option value="6to B">6to B</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label for="dateInput">Fecha de Asistencia</label>
+            <input type="date" id="dateInput" class="form-control">
+        </div>
+        <div class="form-group">
+            <label for="scriptUrl">URL de Google Apps Script</label>
+            <input type="text" id="scriptUrl" class="form-control" placeholder="https://script.google.com/macros/s/.../exec">
+        </div>
+    </div>
+
+    <div class="stats-bar" id="statsBar" style="display: none;">
+        <div class="stat-card total">
+            <div class="num" id="totalCount">0</div>
+            <div>Total alumnos</div>
+        </div>
+        <div class="stat-card presentes">
+            <div class="num" id="presentCount">0</div>
+            <div>Presentes</div>
+        </div>
+        <div class="stat-card ausentes">
+            <div class="num" id="absentCount">0</div>
+            <div>Ausentes</div>
+        </div>
+        <div class="stat-card atrasos">
+            <div class="num" id="lateCount">0</div>
+            <div>Faltas con Licencia / Atrasos</div>
+        </div>
+    </div>
+
+    <div class="table-container" id="tableContainer" style="display: none;">
+        <table id="studentsTable">
+            <thead>
+                <tr>
+                    <th style="width: 80px;">N°</th>
+                    <th>Nombre Completo</th>
+                    <th style="width: 300px; text-align: center;">Asistencia</th>
+                </tr>
+            </thead>
+            <tbody id="studentsBody">
+                <!-- Se llena con JavaScript -->
+            </tbody>
+        </table>
+    </div>
+
+    <div class="actions-section" id="actionsSection" style="display: none;">
+        <button class="btn-main" onclick="saveAttendance()">Guardar Asistencia en Google Drive</button>
+    </div>
+
+
+<script>
+    // Datos integrados directamente desde tu archivo de lista original
+    const dbEstudiantes = {"1ro B": ["AGUILAR LLAVE JUANA", "ANDALUZ ARANCIBIA SOLANGE LAISA", "CACERES MARIN DANIA", "CACERES SEGARRA DEYSI ANAHI", "CHOQUE CHILE DANIEL", "FLORES GARCIA LEONEL", "MARTINEZ RIVERA ROSSETE ANNE", "MELENDRES PARAVICINI SAIR ARON", "MELENDRES QUISPE JHON BRAYAN", "MORALES VALLEJOS MARIANA DANITZA", "PARACTA MAMANI DANA DALIS", "RIVERA LOPEZ LIDIA MISHEL", "SAAVEDRA PAREDES ANABEL", "SEGARRA FLORES JHAMIL", "SERRUDO DELGADILLO ADRIAN HENRRY", "TELLES ARENAS MARCO JHOSEP", "VARGAS AGUILAR ALEX MATIAS", "VIRGO MASABI ABRIL", "YAMPARA VARGAS YHOSELIN", "ZELAYA MELENDRES FAVIANA"], "2do B": ["ESPINOZA ANA YELI", "ARAMAYO ARAMCIBIA MARY LUCY", "CACERES QUISPE SAIDA", "CACERES URQUIZU JHON BEYCA", "CERON GODOY JOSE", "ESPINOZA CACERES JHOEL CARLOS", "ESPINOZA URQUIZU ARELIS JAZMIN", "FERNANDEZ HERRERA YOSELIN", "MAMANI PACO ALEX", "PAREDES CESPEDES JOSE SANTOS", "PECHO SANTOS DAMARIS EUGENIA", "RENGIPO SERRUDO JHOEL SEGUNDINO", "RODAS CACERES JHONNY JOSUE", "RONZA AZURDUY LUIS DAVID", "ROSSO SALAZAR KEYDENT SAORI", "SANDOVAL AGUILAR DANIEL", "TELLEZ QUISPE NANCY ANJHELINE", "VARGAS SANDOVAL THIAGO ALEXIS", "ZARATE SEGARRA ERLINDA"], "3ro B": ["ALVARADO ALAN RENE", "RONZA FERNANDA MAYTE", "SALAZAR IVER ADAEL", "VELA ALCIDES", "ALCIBIA HIGUERAS ALEX", "ARANCIBIA ARAMAYO JOSE", "BORDA VARGAS ELISABETH", "CARDENAS SANDOVAL MAYBER REINALDO", "CASTILLO CONTRERAS KEVIN EDWIN", "CAYO VEDIA LIDIA", "FERNANDEZ HERRERA YESSICA", "FLORES BURGOS VIVIAN YESSIKA", "FLORES SANDOVAL ELIZABETH", "GARCIA FLORES JUAN JOSE", "LOPEZ GONZALES DAIRA CELESTE", "MENDOZA SANCHEZ ALEJANDRO JULIAN", "MERCADO ZORRILLA VICTORIA", "MOSCOSO TERAN DANIEL", "PICON VARGAS LISBET", "QUISPE TARDIO ANGEL DANIEL", "QUITO ZARATE MARY LUZ", "RIVERA ALMENDRAS ARIEL", "RIVERA CACERES ANA ROSA", "RIVERA HUAMANI LIZET", "RODRIGUEZ CHURATA NILO SANTOS", "ROJAS ALARCON MARIELA", "RUIZ MOSCOSO ANGELES SUMAYA", "SACACA VELASQUEZ PAOLA FERNANDA", "SALVA MALDONADO HERNAN", "SERRANO GARCIA YESSICA", "SOLIZ GUIZADA MARCO ANTONIO", "URQUIZU RODRIGUEZ JAEL YASMIN", "ZEGARRA VALDA ERLINDA"], "4to B": ["PORCEL SAMIRH FERNANDO", "ALVIS ESPINOZA LOURDES", "ARANCIBIA PAREDES JHOEL", "BARRIGA ESTRADA ERLINDA", "CASTRO SANDOVAL EDWIN", "CEREZO LLANOS MARIANA", "CERON PAREDES JUAN DAVID", "CHAVEZ FLORES ALFREDO", "ESPADA HERRERA ANA PAOLA", "ESTRADA PAREDES DAVID", "LOPEZ ARANCIBIA LUCIANA", "MERCADO SANDOVAL DANIA", "OCHOA PAREDES SANDRA", "PADILLA RENGIPO DANIELA JHOSSETH", "SEGARRA TERAN JARIS TIFANY", "VELA COANQUI ELIZABETH", "ZARATE SEGARRA JHAMIL", "ZORRILLA SAAVEDRA ZACARIAS"], "5to B": ["NUÑEZ OLGA", "AVENDAÑO RIVERA MILTON ABDON", "CACERES ARANCIBIA LEONEL", "CACERES FLORES LISBETH ROCIO", "CERON ARAMAYO JOSE LUIS", "CHOQUE CHILE YHOMAYRA", "CONDORI MEZA CAMILA BRICEL", "ESPINOZA TINUCO NELLY MAITE", "FLORES PORCEL RUTH MARIANA", "FLORES SANDOVAL DELINA", "GARCIA MENDIETA NELY", "HEREDIA PADILLA ELIZABETH", "MARTINEZ MERIDA RODRIGO", "MENDIETA APARICIO MIRTHA MAITE", "MONTAÑO VELASQUEZ NELSON GAEL", "MONTAÑO VELASQUEZ NELSON NOEL", "PAREDES OROZCO DAMARIS", "PAREDES TARDIO JHEISON DAVID", "RENGIPO SERRUDO ANELY", "RENTERIA ARANCIBIA BENITO", "RIVERA HUAMANI DELIA", "RODRIGUEZ ARAMAYO MABY LUCIANA", "RODRIGUEZ CHURATA MARIBEL", "SOLIZ GUIZADA JULIO CESAR", "YALE CAYO ESTEFANY HELEN"], "6to B": ["FLORES GONZALES JHONNY", "GONZALES ESTRADA MARIO", "LAIRANA GONZALES LUCIA MARCIA", "PADILLA CHURATA SERGIO", "PINTO AVENDAÑO FABIANA", "QUISPE CACERES ARIEL", "RAMIREZ GODOY ROBERTO", "RODAS CACERES NOELIA ELIZABETH", "SAAVEDRA GARCIA SANTIAGO", "SALAZAR QUISPE SAMUEL", "SEGARRA ALVAREZ LAURA DENISSE", "TERAN ALVAREZ FABIANA", "VELA ZORRILLA LEYDI", "VELA ZORRILLA DORIS", "VILLARPANDO MELENDRES ANJHELINA EMILY", "ZARATE RIVERA DELIA"]};
+
+    // Establecer la fecha de hoy por defecto
+    document.getElementById('dateInput').valueAsDate = new Date();
+
+    function loadStudents() {
+        const curso = document.getElementById('courseSelect').value;
+        const tbody = document.getElementById('studentsBody');
+        
+        if (!curso) {
+            document.getElementById('tableContainer').style.display = 'none';
+            document.getElementById('actionsSection').style.display = 'none';
+            document.getElementById('statsBar').style.display = 'none';
+            return;
+        }
+
+        tbody.innerHTML = '';
+        const lista = dbEstudiantes[curso] || [];
+
+        lista.forEach((alumno, index) => {
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td>${index + 1}</td>
+                <td class="student-name">${alumno}</td>
+                <td>
+                    <div class="attendance-options" style="justify-content: center;">
+                        <button class="btn-status active" data-status="P" onclick="setStatus(this, 'P')">Presente</button>
+                        <button class="btn-status" data-status="A" onclick="setStatus(this, 'A')">Ausente</button>
+                        <button class="btn-status" data-status="F" onclick="setStatus(this, 'F')">Licencia/Atraso</button>
+                    </div>
+                </td>
+            `;
+            tbody.appendChild(tr);
+        });
+
+        document.getElementById('tableContainer').style.display = 'block';
+        document.getElementById('actionsSection').style.display = 'block';
+        document.getElementById('statsBar').style.display = 'flex';
+        updateStats();
+    }
+
+    function setStatus(btn, status) {
+        const container = btn.parentElement;
+        const buttons = container.querySelectorAll('.btn-status');
+        buttons.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        updateStats();
+    }
+
+    function updateStats() {
+        const rows = document.querySelectorAll('#studentsBody tr');
+        let total = rows.length;
+        let presentes = 0;
+        let ausentes = 0;
+        let atrasos = 0;
+
+        rows.forEach(row => {
+            const activeBtn = row.querySelector('.btn-status.active');
+            if (activeBtn) {
+                const status = activeBtn.getAttribute('data-status');
+                if (status === 'P') presentes++;
+                if (status === 'A') ausentes++;
+                if (status === 'F') atrasos++;
+            }
+        });
+
+        document.getElementById('totalCount').innerText = total;
+        document.getElementById('presentCount').innerText = presentes;
+        document.getElementById('absentCount').innerText = ausentes;
+        document.getElementById('lateCount').innerText = atrasos;
+    }
+
+    function saveAttendance() {
+        const curso = document.getElementById('courseSelect').value;
+        const fecha = document.getElementById('dateInput').value;
+        const scriptUrl = document.getElementById('scriptUrl').value;
+
+        if (!scriptUrl) {
+            alert('Por favor, introduce la URL de tu Google Apps Script web app para poder guardar en Google Drive.');
+            return;
+        }
+
+        if (!fecha) {
+            alert('Por favor selecciona una fecha válida.');
+            return;
+        }
+
+        const rows = document.querySelectorAll('#studentsBody tr');
+        const asistenciaLista = [];
+
+        rows.forEach(row => {
+            const nombre = row.querySelector('.student-name').innerText;
+            const estado = row.querySelector('.btn-status.active').getAttribute('data-status');
+            asistenciaLista.push({ nombre, estado });
+        });
+
+        const payload = {
+            curso: curso,
+            fecha: fecha,
+            asistencia: asistenciaLista
+        };
+
+        // Cambiar el estado del botón para indicar progreso
+        const saveBtn = document.querySelector('.btn-main');
+        const originalText = saveBtn.innerText;
+        saveBtn.innerText = 'Guardando en Google Drive...';
+        saveBtn.disabled = true;
+
+        fetch(scriptUrl, {
+            method: 'POST',
+            mode: 'no-cors', // Necesario para evitar bloqueos CORS simples con Apps Script
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(payload)
+        })
+        .then(() => {
+            alert('¡Asistencia enviada con éxito a tu hoja de cálculo en Google Drive!');
+            saveBtn.innerText = originalText;
+            saveBtn.disabled = false;
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Hubo un problema al enviar la asistencia.');
+            saveBtn.innerText = originalText;
+            saveBtn.disabled = false;
+        });
+    }
+</script>
+
+</body>
+</html>
